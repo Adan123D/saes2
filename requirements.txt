@@ -1,0 +1,7 @@
+Flask
+Flask-Login
+mysql-connector-python
+azure-storage-blob
+python-dotenv
+gunicorn
+Werkzeug

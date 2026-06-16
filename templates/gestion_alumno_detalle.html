@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}Expediente del Alumno - SAES 2.0{% endblock %}
+
+{% block content %}
+<style>
+    .detalle-header {
+        margin-bottom: 2rem;
+        animation: fadeSlide 0.5s ease both;
+    }
+
+    .detalle-header h1 {
+        color: var(--azul-900, #0f2a5f);
+        margin-bottom: 0.35rem;
+        font-size: 2rem;
+    }
+
+    .detalle-header p {
+        color: var(--texto-mute, #64748b);
+        margin-top: 0;
+    }
+
+    .detalle-layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .panel-card {
+        background: var(--superficie, #ffffff);
+        border-radius: 18px;
+        padding: 1.8rem;
+        box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        position: relative;
+        overflow: hidden;
+        animation: fadeSlide 0.55s ease both;
+    }
+
+    .panel-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 5px;
+        background: linear-gradient(
+            90deg,
+            var(--azul-600, #2563eb),
+            var(--acento-cian, #06b6d4),
+            var(--acento-verde, #22c55e)
+        );
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .panel-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--azul-100, #dbeafe);
+        color: var(--azul-700, #1d4ed8);
+        font-size: 1.2rem;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+        flex-shrink: 0;
+    }
+
+    .panel-title h3 {
+        margin: 0;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.25rem;
+    }
+
+    .panel-title span {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.9rem;
+        margin-top: 0.2rem;
+    }
+
+    .student-profile {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        border-radius: 16px;
+        background: var(--superficie-alterna, #f8fafc);
+        border: 1px solid var(--borde, #e2e8f0);
+    }
+
+    .student-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--azul-100, #dbeafe);
+        background: var(--azul-50, #eff6ff);
+        flex-shrink: 0;
+    }
+
+    .student-name {
+        font-weight: 800;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.05rem;
+    }
+
+    .student-sub {
+        color: var(--texto-mute, #64748b);
+        font-size: 0.86rem;
+        margin-top: 0.15rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-pill {
+        padding: 0.85rem 1rem;
+        border-radius: 14px;
+        background: white;
+        border: 1px solid var(--borde, #e2e8f0);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .info-pill span {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.2rem;
+    }
+
+    .info-pill strong {
+        color: var(--texto-principal, #0f172a);
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        color: var(--texto-principal, #0f172a);
+        margin-bottom: 0.45rem;
+        font-size: 0.92rem;
+    }
+
+    .form-control {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid var(--borde, #e2e8f0);
+        border-radius: 12px;
+        font-family: inherit;
+        background: var(--superficie-alterna, #f8fafc);
+        color: var(--texto-principal, #0f172a);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--azul-500, #3b82f6);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .btn {
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: 800;
+        border-radius: 12px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        white-space: nowrap;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        background: linear-gradient(135deg, var(--azul-600, #2563eb), var(--azul-800, #1e40af));
+        color: white;
+        box-shadow: 0 10px 18px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover {
+        box-shadow: 0 14px 24px rgba(37, 99, 235, 0.32);
+    }
+
+    .btn-save {
+        padding: 0.6rem 0.85rem;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .btn-back {
+        margin-top: 1.5rem;
+        padding: 0.75rem 1rem;
+        background: var(--azul-100, #dbeafe);
+        color: var(--azul-800, #1e40af);
+    }
+
+    .btn-back:hover {
+        box-shadow: 0 10px 18px rgba(37, 99, 235, 0.16);
+    }
+
+    .table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+        flex-wrap: wrap;
+    }
+
+    .summary-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: 999px;
+        background: var(--azul-50, #eff6ff);
+        color: var(--azul-800, #1e40af);
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid var(--borde, #e2e8f0);
+    }
+
+    .calif-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+        background: white;
+    }
+
+    .calif-table thead {
+        background: linear-gradient(135deg, var(--azul-900, #0f2a5f), var(--azul-700, #1d4ed8));
+        color: white;
+    }
+
+    .calif-table th {
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .calif-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--borde, #e2e8f0);
+        color: var(--texto-principal, #0f172a);
+        vertical-align: middle;
+    }
+
+    .calif-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .calif-table tbody tr:hover {
+        background: var(--superficie-alterna, #f8fafc);
+    }
+
+    .materia-name {
+        font-weight: 800;
+        color: var(--azul-900, #0f2a5f);
+    }
+
+    .materia-sub {
+        font-size: 0.82rem;
+        color: var(--texto-mute, #64748b);
+        margin-top: 0.15rem;
+    }
+
+    .input-calif {
+        width: 82px;
+        padding: 0.62rem 0.5rem;
+        border: 1px solid var(--borde, #e2e8f0);
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 700;
+        color: var(--texto-principal, #0f172a);
+        background: var(--superficie-alterna, #f8fafc);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .input-calif:focus {
+        outline: none;
+        border-color: var(--azul-500, #3b82f6);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .badge-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-progress {
+        background: var(--azul-50, #eff6ff);
+        color: var(--azul-800, #1e40af);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--texto-mute, #64748b);
+    }
+
+    .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .empty-state strong {
+        color: var(--azul-900, #0f2a5f);
+    }
+
+    .save-form {
+        margin: 0;
+    }
+
+    .side-note {
+        margin-top: 1rem;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
+
+    @keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 960px) {
+        .detalle-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .panel-card {
+            padding: 1.3rem;
+        }
+
+        .detalle-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .student-profile {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="detalle-header">
+    <h1>Expediente del Alumno</h1>
+    <p>Consulta, asigna materias y actualiza las calificaciones parciales del estudiante.</p>
+</div>
+
+<div class="detalle-layout">
+
+    <!-- PANEL DEL ALUMNO E INSCRIPCIÓN -->
+    <section class="panel-card">
+        <div class="panel-title">
+            <div class="panel-icon">🎓</div>
+            <div>
+                <h3>Datos del Alumno</h3>
+                <span>Información académica</span>
+            </div>
+        </div>
+
+        <div class="student-profile">
+            {% if alumno.foto_perfil_url %}
+                <img 
+                    src="{{ alumno.foto_perfil_url }}" 
+                    alt="Foto de {{ alumno.nombre_completo }}" 
+                    class="student-avatar">
+            {% else %}
+                <img 
+                    src="https://ui-avatars.com/api/?name={{ alumno.nombre_completo }}&background=0d2452&color=fff&size=128" 
+                    alt="Sin foto" 
+                    class="student-avatar">
+            {% endif %}
+
+            <div>
+                <div class="student-name">{{ alumno.nombre_completo }}</div>
+                <div class="student-sub">Alumno registrado en SAES 2.0</div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-pill">
+                <span>Boleta</span>
+                <strong>{{ alumno.boleta }}</strong>
+            </div>
+
+            <div class="info-pill">
+                <span>Edad</span>
+                <strong>{{ alumno.edad }} años</strong>
+            </div>
+
+            <div class="info-pill">
+                <span>Materias inscritas</span>
+                <strong>{{ inscripciones|length }}</strong>
+            </div>
+        </div>
+
+        <div class="panel-title" style="margin-top: 1.7rem;">
+            <div class="panel-icon">＋</div>
+            <div>
+                <h3>Inscribir Materia</h3>
+                <span>Asigna una materia disponible</span>
+            </div>
+        </div>
+
+        <form action="{{ url_for('gestion_inscribir_materia', alumno_id=alumno.id) }}" method="POST">
+            <div class="form-group">
+                <label for="materia_id">Materias disponibles</label>
+                <select name="materia_id" id="materia_id" class="form-control" required>
+                    <option value="">-- Selecciona una materia --</option>
+                    {% for mat in materias_disponibles %}
+                        <option value="{{ mat.id }}">{{ mat.nombre_materia }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Inscribir Alumno
+            </button>
+        </form>
+
+        {% if materias_disponibles|length == 0 %}
+            <p class="side-note">
+                Este alumno ya está inscrito en todas las materias disponibles.
+            </p>
+        {% else %}
+            <p class="side-note">
+                Después de inscribir una materia, aparecerá en la tabla de carga académica para capturar calificaciones.
+            </p>
+        {% endif %}
+
+        <a href="{{ url_for('gestion_alumnos_lista') }}" class="btn btn-back">
+            ← Regresar a la lista
+        </a>
+    </section>
+
+    <!-- TABLA DE CARGA ACADÉMICA -->
+    <section class="panel-card">
+        <div class="table-toolbar">
+            <div class="panel-title" style="margin-bottom: 0;">
+                <div class="panel-icon">📚</div>
+                <div>
+                    <h3>Carga Académica</h3>
+                    <span>Materias y calificaciones parciales</span>
+                </div>
+            </div>
+
+            <div class="summary-pill">
+                Total: {{ inscripciones|length }}
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="calif-table">
+                <thead>
+                    <tr>
+                        <th>Materia</th>
+                        <th>Parcial 1</th>
+                        <th>Parcial 2</th>
+                        <th>Parcial 3</th>
+                        <th>Promedio Final</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ins in inscripciones %}
+                    <tr>
+                        <td>
+                            <div class="materia-name">{{ ins.nombre_materia }}</div>
+                            <div class="materia-sub">ID materia: {{ ins.materia_id }}</div>
+                        </td>
+
+                        <td>
+                            <input 
+                                form="form-calif-{{ ins.inscripcion_id }}"
+                                type="number" 
+                                step="0.1" 
+                                min="0" 
+                                max="10" 
+                                name="parcial_1"
+                                value="{{ ins.parcial_1 if ins.parcial_1 != None else '' }}"
+                                class="input-calif"
+                                placeholder="-">
+                        </td>
+
+                        <td>
+                            <input 
+                                form="form-calif-{{ ins.inscripcion_id }}"
+                                type="number" 
+                                step="0.1" 
+                                min="0" 
+                                max="10" 
+                                name="parcial_2"
+                                value="{{ ins.parcial_2 if ins.parcial_2 != None else '' }}"
+                                class="input-calif"
+                                placeholder="-">
+                        </td>
+
+                        <td>
+                            <input 
+                                form="form-calif-{{ ins.inscripcion_id }}"
+                                type="number" 
+                                step="0.1" 
+                                min="0" 
+                                max="10" 
+                                name="parcial_3"
+                                value="{{ ins.parcial_3 if ins.parcial_3 != None else '' }}"
+                                class="input-calif"
+                                placeholder="-">
+                        </td>
+
+                        <td>
+                            {% if ins.final != None %}
+                                {% if ins.final >= 6.0 %}
+                                    <span class="badge badge-success">● {{ ins.final }}</span>
+                                {% else %}
+                                    <span class="badge badge-danger">● {{ ins.final }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-progress">En curso</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form 
+                                id="form-calif-{{ ins.inscripcion_id }}"
+                                class="save-form"
+                                action="{{ url_for('gestion_calificar', inscripcion_id=ins.inscripcion_id) }}" 
+                                method="POST">
+                                <input type="hidden" name="alumno_id" value="{{ alumno.id }}">
+
+                                <button type="submit" class="btn btn-save">
+                                    Guardar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">📘</div>
+                                <strong>El alumno no tiene materias inscritas actualmente.</strong>
+                                <p>Usa el panel de la izquierda para asignarle una materia.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

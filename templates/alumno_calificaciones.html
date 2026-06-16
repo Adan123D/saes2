@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Calificaciones - SAES 2.0{% endblock %}
+
+{% block content %}
+<style>
+    .calif-header {
+        margin-bottom: 2rem;
+        animation: fadeSlide 0.5s ease both;
+    }
+
+    .calif-header h1 {
+        color: var(--azul-900, #0f2a5f);
+        margin-bottom: 0.35rem;
+        font-size: 2rem;
+    }
+
+    .calif-header p {
+        color: var(--texto-mute, #64748b);
+        margin-top: 0;
+    }
+
+    .student-banner {
+        background: linear-gradient(135deg, var(--azul-900, #0f2a5f), var(--azul-700, #1d4ed8));
+        color: white;
+        border-radius: 22px;
+        padding: 1.8rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        box-shadow: 0 18px 35px rgba(15, 23, 42, 0.16);
+        position: relative;
+        overflow: hidden;
+        animation: fadeSlide 0.55s ease both;
+    }
+
+    .student-banner::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.09);
+        right: -90px;
+        top: -110px;
+    }
+
+    .student-banner::after {
+        content: "";
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        right: 110px;
+        bottom: -90px;
+    }
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .student-avatar {
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.12);
+        flex-shrink: 0;
+    }
+
+    .student-name {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 900;
+    }
+
+    .student-meta {
+        margin-top: 0.35rem;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.95rem;
+    }
+
+    .student-status {
+        position: relative;
+        z-index: 1;
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 0.75rem 1rem;
+        border-radius: 999px;
+        font-weight: 800;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+        animation: fadeSlide 0.6s ease both;
+    }
+
+    .kpi-card {
+        background: var(--superficie, #ffffff);
+        border-radius: 18px;
+        padding: 1.3rem;
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .kpi-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 5px;
+        background: linear-gradient(
+            90deg,
+            var(--azul-600, #2563eb),
+            var(--acento-cian, #06b6d4),
+            var(--acento-verde, #22c55e)
+        );
+    }
+
+    .kpi-label {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+        color: var(--azul-900, #0f2a5f);
+        font-size: 2rem;
+        font-weight: 900;
+        margin: 0;
+    }
+
+    .kpi-note {
+        color: var(--texto-mute, #64748b);
+        font-size: 0.85rem;
+        margin-top: 0.35rem;
+    }
+
+    .panel-card {
+        background: var(--superficie, #ffffff);
+        border-radius: 18px;
+        padding: 1.8rem;
+        box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        position: relative;
+        overflow: hidden;
+        animation: fadeSlide 0.65s ease both;
+    }
+
+    .panel-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 5px;
+        background: linear-gradient(
+            90deg,
+            var(--azul-600, #2563eb),
+            var(--acento-cian, #06b6d4),
+            var(--acento-verde, #22c55e)
+        );
+    }
+
+    .table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+        flex-wrap: wrap;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .panel-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--azul-100, #dbeafe);
+        color: var(--azul-700, #1d4ed8);
+        font-size: 1.2rem;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+        flex-shrink: 0;
+    }
+
+    .panel-title h3 {
+        margin: 0;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.25rem;
+    }
+
+    .panel-title span {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.9rem;
+        margin-top: 0.2rem;
+    }
+
+    .summary-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: 999px;
+        background: var(--azul-50, #eff6ff);
+        color: var(--azul-800, #1e40af);
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid var(--borde, #e2e8f0);
+    }
+
+    .calif-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 780px;
+        background: white;
+    }
+
+    .calif-table thead {
+        background: linear-gradient(135deg, var(--azul-900, #0f2a5f), var(--azul-700, #1d4ed8));
+        color: white;
+    }
+
+    .calif-table th {
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .calif-table th:first-child {
+        text-align: left;
+    }
+
+    .calif-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--borde, #e2e8f0);
+        color: var(--texto-principal, #0f172a);
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .calif-table td:first-child {
+        text-align: left;
+    }
+
+    .calif-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .calif-table tbody tr:hover {
+        background: var(--superficie-alterna, #f8fafc);
+    }
+
+    .materia-name {
+        font-weight: 900;
+        color: var(--azul-900, #0f2a5f);
+    }
+
+    .materia-sub {
+        color: var(--texto-mute, #64748b);
+        font-size: 0.82rem;
+        margin-top: 0.15rem;
+    }
+
+    .score {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        padding: 0.45rem 0.65rem;
+        border-radius: 12px;
+        font-weight: 900;
+        background: var(--superficie-alterna, #f8fafc);
+        border: 1px solid var(--borde, #e2e8f0);
+        color: var(--azul-900, #0f2a5f);
+    }
+
+    .score-empty {
+        color: var(--texto-mute, #64748b);
+        font-style: italic;
+        background: #f8fafc;
+    }
+
+    .badge {
+        padding: 0.42rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .badge-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-progress {
+        background: var(--azul-50, #eff6ff);
+        color: var(--azul-800, #1e40af);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--texto-mute, #64748b);
+    }
+
+    .empty-icon {
+        font-size: 2.8rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .empty-state strong {
+        display: block;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.05rem;
+        margin-bottom: 0.35rem;
+    }
+
+    @keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 820px) {
+        .student-banner {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .calif-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .panel-card {
+            padding: 1.3rem;
+        }
+
+        .student-info {
+            align-items: flex-start;
+        }
+
+        .student-avatar {
+            width: 64px;
+            height: 64px;
+        }
+    }
+</style>
+
+<div class="calif-header">
+    <h1>Boleta de Calificaciones</h1>
+    <p>Consulta tus materias inscritas, calificaciones parciales y promedio final.</p>
+</div>
+
+<div class="student-banner">
+    <div class="student-info">
+        {% if current_user.foto_perfil_url %}
+            <img 
+                src="{{ current_user.foto_perfil_url }}" 
+                alt="Foto de {{ current_user.nombre_completo }}" 
+                class="student-avatar">
+        {% else %}
+            <img 
+                src="https://ui-avatars.com/api/?name={{ current_user.nombre_completo }}&background=0d2452&color=fff&size=128" 
+                alt="Sin foto" 
+                class="student-avatar">
+        {% endif %}
+
+        <div>
+            <h2 class="student-name">{{ current_user.nombre_completo }}</h2>
+            <div class="student-meta">
+                Boleta: {{ current_user.boleta }} · Alumno SAES 2.0
+            </div>
+        </div>
+    </div>
+
+    <div class="student-status">
+        Estado académico: Regular
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <span class="kpi-label">Materias inscritas</span>
+        <p class="kpi-value">{{ materias|length }}</p>
+        <div class="kpi-note">Carga académica actual</div>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">Periodo</span>
+        <p class="kpi-value" style="font-size: 1.45rem;">Actual</p>
+        <div class="kpi-note">Semestre en curso</div>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">Consulta</span>
+        <p class="kpi-value" style="font-size: 1.45rem;">En línea</p>
+        <div class="kpi-note">Información académica disponible</div>
+    </div>
+</div>
+
+<section class="panel-card">
+    <div class="table-toolbar">
+        <div class="panel-title">
+            <div class="panel-icon">📚</div>
+            <div>
+                <h3>Mis Materias</h3>
+                <span>Calificaciones por parcial</span>
+            </div>
+        </div>
+
+        <div class="summary-pill">
+            Total: {{ materias|length }}
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="calif-table">
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>1er Parcial</th>
+                    <th>2do Parcial</th>
+                    <th>3er Parcial</th>
+                    <th>Promedio Final</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for fila in materias %}
+                <tr>
+                    <td>
+                        <div class="materia-name">{{ fila.nombre_materia }}</div>
+                        <div class="materia-sub">Materia inscrita</div>
+                    </td>
+
+                    <td>
+                        {% if fila.parcial_1 != None %}
+                            <span class="score">{{ fila.parcial_1 }}</span>
+                        {% else %}
+                            <span class="score score-empty">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if fila.parcial_2 != None %}
+                            <span class="score">{{ fila.parcial_2 }}</span>
+                        {% else %}
+                            <span class="score score-empty">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if fila.parcial_3 != None %}
+                            <span class="score">{{ fila.parcial_3 }}</span>
+                        {% else %}
+                            <span class="score score-empty">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if fila.final != None %}
+                            {% if fila.final >= 6.0 %}
+                                <span class="badge badge-success">● {{ fila.final }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">● {{ fila.final }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge badge-progress">En curso</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="empty-icon">📘</div>
+                            <strong>No tienes materias inscritas actualmente.</strong>
+                            <p>Acude con el área de gestión escolar para que te asignen materias.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

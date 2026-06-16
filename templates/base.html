@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SAES 2.0{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <style>
+        :root {
+            --azul-50: #eff6ff;
+            --azul-100: #dbeafe;
+            --azul-300: #93c5fd;
+            --azul-500: #3b82f6;
+            --azul-600: #2563eb;
+            --azul-700: #1d4ed8;
+            --azul-800: #1e40af;
+            --azul-900: #0f2a5f;
+            --azul-950: #0a1a3a;
+
+            --superficie: #ffffff;
+            --superficie-alterna: #f8fafc;
+            --texto-principal: #0f172a;
+            --texto-mute: #64748b;
+            --borde: #e2e8f0;
+
+            --acento-cian: #06b6d4;
+            --acento-verde: #22c55e;
+            --acento-rojo: #ef4444;
+            --acento-amarillo: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(6, 182, 212, 0.10), transparent 30%),
+                var(--superficie-alterna);
+            color: var(--texto-principal);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(15, 42, 95, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 42, 95, 0.035) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%);
+            z-index: -1;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 1rem;
+        }
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            background:
+                linear-gradient(135deg, rgba(10, 26, 58, 0.96), rgba(29, 78, 216, 0.92)),
+                radial-gradient(circle at top right, rgba(34, 211, 238, 0.25), transparent 34%);
+            color: white;
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+            animation: navDrop 0.5s ease both;
+        }
+
+        .navbar::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            right: -110px;
+            top: -150px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+            text-decoration: none;
+            color: white;
+            min-width: max-content;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+            font-size: 1.35rem;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 950;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.72);
+            margin-top: 0.1rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.78);
+            text-decoration: none;
+            padding: 0.65rem 0.85rem;
+            border-radius: 13px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.danger {
+            color: #fecaca;
+        }
+
+        .nav-link.danger:hover {
+            background: rgba(239, 68, 68, 0.16);
+            color: white;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.45rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: white;
+            max-width: 320px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            min-width: 0;
+        }
+
+        .user-info strong {
+            display: block;
+            font-size: 0.84rem;
+            line-height: 1.1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 180px;
+        }
+
+        .user-info span {
+            display: block;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.70);
+            margin-top: 0.1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            font-size: 1.25rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-shell {
+            width: min(1180px, calc(100% - 2rem));
+            margin: 1rem auto 2rem;
+            flex: 1;
+            animation: fadeSlide 0.45s ease both;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 0;
+            flex: 1;
+        }
+
+        .alerts-stack {
+            display: grid;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .alert {
+            padding: 1rem 1.1rem;
+            border-radius: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+            border: 1px solid transparent;
+            animation: alertIn 0.35s ease both;
+        }
+
+        .alert::before {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .alert-success::before {
+            content: "✓";
+            background: #d1fae5;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .alert-danger::before {
+            content: "!";
+            background: #fee2e2;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .alert-warning::before {
+            content: "⚠";
+            background: #fef3c7;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+
+        .alert-info::before {
+            content: "i";
+            background: #dbeafe;
+        }
+
+        .footer {
+            width: min(1180px, calc(100% - 2rem));
+            margin: 0 auto 1.4rem;
+            color: var(--texto-mute);
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-pill {
+            padding: 0.55rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes navDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes alertIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 980px) {
+            .navbar {
+                align-items: flex-start;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .nav-right {
+                position: absolute;
+                left: 1rem;
+                right: 1rem;
+                top: calc(100% + 0.7rem);
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+                padding: 1rem;
+                border-radius: 20px;
+                background: rgba(10, 26, 58, 0.96);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+                backdrop-filter: blur(16px);
+            }
+
+            .nav-right.is-open {
+                display: flex;
+                animation: fadeSlide 0.25s ease both;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .nav-link {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .user-chip {
+                max-width: none;
+                width: 100%;
+            }
+
+            .user-info strong {
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 0.75rem;
+            }
+
+            .navbar {
+                border-radius: 18px;
+                padding: 0.75rem;
+            }
+
+            .brand-logo {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand-text strong {
+                font-size: 0.98rem;
+            }
+
+            .brand-text span {
+                display: none;
+            }
+
+            .page-shell {
+                width: min(100% - 1rem, 1180px);
+                margin-top: 0.5rem;
+            }
+
+            .footer {
+                width: min(100% - 1rem, 1180px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <nav class="navbar">
+            <a class="nav-brand" href="{{ url_for('index') }}">
+                <div class="brand-logo">🎓</div>
+                <div class="brand-text">
+                    <strong>SAES 2.0</strong>
+                    <span>ESCOM Cloud · Azure</span>
+                </div>
+            </a>
+
+            {% if current_user.is_authenticated %}
+                <button class="menu-toggle" type="button" onclick="toggleMenu()" aria-label="Abrir menú">
+                    ☰
+                </button>
+
+                <div class="nav-right" id="navMenu">
+                    <div class="user-chip">
+                        {% if current_user.foto_perfil_url %}
+                            <img 
+                                src="{{ current_user.foto_perfil_url }}" 
+                                alt="Foto de {{ current_user.nombre_completo }}" 
+                                class="user-avatar">
+                        {% else %}
+                            <img 
+                                src="https://ui-avatars.com/api/?name={{ current_user.nombre_completo }}&background=0d2452&color=fff&size=96" 
+                                alt="Sin foto" 
+                                class="user-avatar">
+                        {% endif %}
+
+                        <div class="user-info">
+                            <strong>{{ current_user.nombre_completo }}</strong>
+                            <span>{{ current_user.rol|capitalize }}</span>
+                        </div>
+                    </div>
+
+                    <div class="nav-links">
+                        {% if current_user.rol == 'administrador' %}
+                            <a class="nav-link" href="{{ url_for('admin_gestion_lista') }}">
+                                👥 Gestión de Personal
+                            </a>
+                        {% elif current_user.rol == 'gestion' %}
+                            <a class="nav-link" href="{{ url_for('gestion_alumnos_lista') }}">
+                                📚 Panel Estudiantil
+                            </a>
+                        {% elif current_user.rol == 'alumno' %}
+                            <a class="nav-link" href="{{ url_for('alumno_calificaciones') }}">
+                                📊 Mis Calificaciones
+                            </a>
+                        {% endif %}
+
+                        {% if current_user.rol in ['alumno', 'gestion'] %}
+                            <a class="nav-link" href="{{ url_for('perfil_usuario') }}">
+                                🪪 Mi Perfil
+                            </a>
+                        {% endif %}
+
+                        <a class="nav-link danger" href="{{ url_for('logout') }}">
+                            ⏻ Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-stack">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-pill">SAES 2.0 · Sistema de Administración Escolar</div>
+        <div class="footer-pill">Infraestructura en Azure ☁️</div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById("navMenu");
+            if (!menu) return;
+            menu.classList.toggle("is-open");
+        }
+
+        document.addEventListener("click", function(event) {
+            const menu = document.getElementById("navMenu");
+            const button = document.querySelector(".menu-toggle");
+
+            if (!menu || !button) return;
+
+            const clickedInsideMenu = menu.contains(event.target);
+            const clickedButton = button.contains(event.target);
+
+            if (!clickedInsideMenu && !clickedButton) {
+                menu.classList.remove("is-open");
+            }
+        });
+    </script>
+
+</body>
+</html>

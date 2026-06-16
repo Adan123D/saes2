@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - SAES 2.0{% endblock %}
+
+{% block content %}
+<style>
+    .login-page {
+        min-height: calc(100vh - 160px);
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 2rem 0;
+    }
+
+    .login-page::before {
+        content: "";
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 65%);
+        top: -180px;
+        left: -160px;
+        animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    .login-page::after {
+        content: "";
+        position: absolute;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(6, 182, 212, 0.18), transparent 65%);
+        right: -150px;
+        bottom: -180px;
+        animation: floatGlow 9s ease-in-out infinite reverse;
+    }
+
+    .login-shell {
+        width: min(1050px, 100%);
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 1.5rem;
+        position: relative;
+        z-index: 1;
+        animation: fadeSlide 0.65s ease both;
+    }
+
+    .brand-panel {
+        border-radius: 28px;
+        padding: 2.4rem;
+        color: white;
+        background:
+            linear-gradient(135deg, rgba(10, 26, 58, 0.96), rgba(29, 78, 216, 0.92)),
+            radial-gradient(circle at top right, rgba(34, 211, 238, 0.28), transparent 36%);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+        position: relative;
+        overflow: hidden;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .brand-panel::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.09);
+        right: -95px;
+        top: -95px;
+    }
+
+    .brand-panel::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        left: -65px;
+        bottom: 70px;
+    }
+
+    .brand-content,
+    .brand-footer {
+        position: relative;
+        z-index: 1;
+    }
+
+    .system-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(10px);
+        font-weight: 800;
+        margin-bottom: 1.4rem;
+    }
+
+    .brand-title {
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1.05;
+        margin: 0 0 1rem;
+        font-weight: 950;
+        letter-spacing: -0.04em;
+    }
+
+    .brand-description {
+        max-width: 580px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 1.03rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.85rem;
+        margin-top: 2rem;
+    }
+
+    .feature-card {
+        padding: 1rem;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .feature-icon {
+        font-size: 1.4rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .feature-title {
+        font-weight: 900;
+        margin-bottom: 0.2rem;
+    }
+
+    .feature-text {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.82rem;
+        line-height: 1.4;
+    }
+
+    .brand-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.9rem;
+        margin-top: 2rem;
+    }
+
+    .cloud-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.55rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-weight: 800;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .login-card {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 28px;
+        padding: 2.2rem;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+        backdrop-filter: blur(16px);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .login-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 6px;
+        background: linear-gradient(
+            90deg,
+            var(--azul-600, #2563eb),
+            var(--acento-cian, #06b6d4),
+            var(--acento-verde, #22c55e)
+        );
+    }
+
+    .login-logo {
+        width: 68px;
+        height: 68px;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--azul-600, #2563eb), var(--azul-900, #0f2a5f));
+        color: white;
+        font-size: 1.8rem;
+        box-shadow: 0 16px 28px rgba(37, 99, 235, 0.28);
+        margin: 0 auto 1.2rem;
+        animation: logoPop 0.55s ease both;
+    }
+
+    .login-title {
+        text-align: center;
+        margin: 0;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.75rem;
+        font-weight: 950;
+        letter-spacing: -0.03em;
+    }
+
+    .login-subtitle {
+        text-align: center;
+        color: var(--texto-mute, #64748b);
+        margin: 0.55rem 0 1.8rem;
+        line-height: 1.5;
+    }
+
+    .form-group {
+        margin-bottom: 1.15rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 800;
+        color: var(--texto-principal, #0f172a);
+        font-size: 0.92rem;
+    }
+
+    .input-wrap {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 0.95rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--texto-mute, #64748b);
+        pointer-events: none;
+        font-size: 1rem;
+    }
+
+    .form-control {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.9rem 0.95rem 0.9rem 2.75rem;
+        border: 1px solid var(--borde, #e2e8f0);
+        border-radius: 15px;
+        font-family: inherit;
+        font-size: 0.98rem;
+        background: var(--superficie-alterna, #f8fafc);
+        color: var(--texto-principal, #0f172a);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--azul-500, #3b82f6);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        transform: translateY(-1px);
+        background: white;
+    }
+
+    .form-hint {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.78rem;
+        margin-top: 0.4rem;
+        line-height: 1.35;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 0.95rem 1rem;
+        border: none;
+        border-radius: 15px;
+        font-family: inherit;
+        font-weight: 900;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--azul-600, #2563eb), var(--azul-800, #1e40af));
+        box-shadow: 0 16px 28px rgba(37, 99, 235, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        margin-top: 0.5rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 36px rgba(37, 99, 235, 0.34);
+        filter: brightness(1.04);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .login-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+        content: "";
+        height: 1px;
+        flex: 1;
+        background: var(--borde, #e2e8f0);
+    }
+
+    .role-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+    }
+
+    .role-item {
+        text-align: center;
+        padding: 0.75rem 0.45rem;
+        border-radius: 14px;
+        background: var(--superficie-alterna, #f8fafc);
+        border: 1px solid var(--borde, #e2e8f0);
+        color: var(--texto-mute, #64748b);
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+
+    .role-item span {
+        display: block;
+        font-size: 1.25rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .login-footer-note {
+        margin-top: 1.4rem;
+        text-align: center;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.82rem;
+        line-height: 1.45;
+    }
+
+    @keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes logoPop {
+        from {
+            opacity: 0;
+            transform: scale(0.88) rotate(-4deg);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) rotate(0);
+        }
+    }
+
+    @keyframes floatGlow {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        50% {
+            transform: translate(18px, 22px) scale(1.05);
+        }
+    }
+
+    @media (max-width: 960px) {
+        .login-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .brand-panel {
+            min-height: auto;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .login-page {
+            padding: 1rem 0;
+        }
+
+        .brand-panel,
+        .login-card {
+            border-radius: 22px;
+            padding: 1.5rem;
+        }
+
+        .feature-grid,
+        .role-list {
+            grid-template-columns: 1fr;
+        }
+
+        .brand-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .student-banner {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="login-page">
+    <div class="login-shell">
+
+        <section class="brand-panel">
+            <div class="brand-content">
+                <div class="system-badge">
+                    ☁️ ESCOM Cloud · Azure
+                </div>
+
+                <h1 class="brand-title">
+                    SAES 2.0
+                    <br>
+                    Administración Escolar
+                </h1>
+
+                <p class="brand-description">
+                    Plataforma académica para consultar calificaciones, gestionar alumnos y administrar personal de gestión escolar.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎓</div>
+                        <div class="feature-title">Alumnos</div>
+                        <div class="feature-text">Consulta de materias y calificaciones.</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <div class="feature-title">Gestión</div>
+                        <div class="feature-text">Registro de alumnos y carga académica.</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <div class="feature-title">Admin</div>
+                        <div class="feature-text">Control del personal autorizado.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span>Sistema de Administración Escolar</span>
+                <span class="cloud-pill">⚡ Infraestructura en Azure</span>
+            </div>
+        </section>
+
+        <section class="login-card">
+            <div class="login-logo">
+                🔐
+            </div>
+
+            <h2 class="login-title">Acceso al Sistema</h2>
+            <p class="login-subtitle">
+                Ingresa tus credenciales para continuar al panel correspondiente.
+            </p>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label for="identificador">Boleta o correo institucional</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">👤</span>
+                        <input 
+                            type="text" 
+                            id="identificador" 
+                            name="identificador" 
+                            class="form-control" 
+                            placeholder="Boleta de alumno o correo de gestión"
+                            required 
+                            autofocus 
+                            autocomplete="off">
+                    </div>
+                    <small class="form-hint">
+                        Alumnos ingresan con boleta. Gestión y administrador ingresan con correo.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔑</span>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control" 
+                            placeholder="Ingresa tu contraseña"
+                            required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Ingresar al sistema
+                </button>
+            </form>
+
+            <div class="login-divider">
+                Roles disponibles
+            </div>
+
+            <div class="role-list">
+                <div class="role-item">
+                    <span>🎓</span>
+                    Alumno
+                </div>
+
+                <div class="role-item">
+                    <span>📚</span>
+                    Gestión
+                </div>
+
+                <div class="role-item">
+                    <span>🛡️</span>
+                    Admin
+                </div>
+            </div>
+
+            <div class="login-footer-note">
+                Serás redirigido automáticamente al panel correspondiente según tu tipo de usuario.
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

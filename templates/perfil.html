@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil - SAES 2.0{% endblock %}
+
+{% block content %}
+<style>
+    .perfil-header {
+        margin-bottom: 2rem;
+        animation: fadeSlide 0.5s ease both;
+    }
+
+    .perfil-header h1 {
+        color: var(--azul-900, #0f2a5f);
+        margin-bottom: 0.35rem;
+        font-size: 2rem;
+    }
+
+    .perfil-header p {
+        color: var(--texto-mute, #64748b);
+        margin-top: 0;
+    }
+
+    .perfil-layout {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .profile-card,
+    .upload-card,
+    .info-card {
+        background: var(--superficie, #ffffff);
+        border-radius: 22px;
+        padding: 1.8rem;
+        box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        position: relative;
+        overflow: hidden;
+        animation: fadeSlide 0.55s ease both;
+    }
+
+    .profile-card::before,
+    .upload-card::before,
+    .info-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 5px;
+        background: linear-gradient(
+            90deg,
+            var(--azul-600, #2563eb),
+            var(--acento-cian, #06b6d4),
+            var(--acento-verde, #22c55e)
+        );
+    }
+
+    .profile-card {
+        text-align: center;
+    }
+
+    .profile-glow {
+        width: 210px;
+        height: 210px;
+        margin: 0 auto 1.3rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background:
+            radial-gradient(circle, rgba(37, 99, 235, 0.18), transparent 65%),
+            linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(6, 182, 212, 0.08));
+        position: relative;
+    }
+
+    .profile-glow::after {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 50%;
+        border: 1px dashed rgba(37, 99, 235, 0.28);
+        animation: spinSoft 16s linear infinite;
+    }
+
+    .foto-actual {
+        width: 165px;
+        height: 165px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 6px solid white;
+        box-shadow: 0 18px 35px rgba(15, 23, 42, 0.18);
+        background-color: var(--superficie-alterna, #f8fafc);
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-name {
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.45rem;
+        font-weight: 950;
+        margin: 0;
+        line-height: 1.15;
+    }
+
+    .role-badge {
+        margin-top: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: var(--azul-50, #eff6ff);
+        color: var(--azul-800, #1e40af);
+        font-size: 0.88rem;
+        font-weight: 900;
+    }
+
+    .profile-note {
+        color: var(--texto-mute, #64748b);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-top: 1rem;
+    }
+
+    .main-column {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .panel-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--azul-100, #dbeafe);
+        color: var(--azul-700, #1d4ed8);
+        font-size: 1.2rem;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+        flex-shrink: 0;
+    }
+
+    .panel-title h3 {
+        margin: 0;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.25rem;
+    }
+
+    .panel-title span {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.9rem;
+        margin-top: 0.2rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .info-pill {
+        padding: 1rem;
+        border-radius: 16px;
+        background: var(--superficie-alterna, #f8fafc);
+        border: 1px solid var(--borde, #e2e8f0);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .info-pill span {
+        display: block;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-pill strong {
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.05rem;
+    }
+
+    .upload-zone {
+        border: 2px dashed rgba(37, 99, 235, 0.28);
+        border-radius: 20px;
+        padding: 1.5rem;
+        background:
+            linear-gradient(135deg, rgba(37, 99, 235, 0.04), rgba(6, 182, 212, 0.04)),
+            var(--superficie-alterna, #f8fafc);
+        transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-zone:hover {
+        border-color: var(--azul-500, #3b82f6);
+        transform: translateY(-2px);
+        background: white;
+    }
+
+    .upload-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--azul-600, #2563eb), var(--azul-800, #1e40af));
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 14px 25px rgba(37, 99, 235, 0.24);
+        margin-bottom: 1rem;
+    }
+
+    .upload-zone h4 {
+        margin: 0 0 0.35rem;
+        color: var(--azul-900, #0f2a5f);
+        font-size: 1.05rem;
+    }
+
+    .upload-zone p {
+        margin: 0 0 1rem;
+        color: var(--texto-mute, #64748b);
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
+
+    .input-file {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.8rem;
+        border-radius: 14px;
+        border: 1px solid var(--borde, #e2e8f0);
+        background: white;
+        color: var(--texto-principal, #0f172a);
+        font-family: inherit;
+        margin-bottom: 1rem;
+    }
+
+    .input-file::file-selector-button {
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        margin-right: 0.8rem;
+        background: var(--azul-100, #dbeafe);
+        color: var(--azul-800, #1e40af);
+        font-family: inherit;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .btn-upload {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: none;
+        border-radius: 14px;
+        font-family: inherit;
+        font-weight: 900;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--azul-600, #2563eb), var(--azul-800, #1e40af));
+        box-shadow: 0 14px 25px rgba(37, 99, 235, 0.24);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-upload:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 32px rgba(37, 99, 235, 0.32);
+        filter: brightness(1.04);
+    }
+
+    .rules-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .rule-item {
+        padding: 0.8rem;
+        border-radius: 14px;
+        text-align: center;
+        background: white;
+        border: 1px solid var(--borde, #e2e8f0);
+        color: var(--texto-mute, #64748b);
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+
+    .rule-item span {
+        display: block;
+        font-size: 1.25rem;
+        margin-bottom: 0.25rem;
+    }
+
+    @keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes spinSoft {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (max-width: 960px) {
+        .perfil-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.4rem;
+            align-items: center;
+            text-align: left;
+        }
+
+        .profile-glow {
+            margin: 0;
+            width: 170px;
+            height: 170px;
+        }
+
+        .foto-actual {
+            width: 132px;
+            height: 132px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .perfil-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .profile-card,
+        .upload-card,
+        .info-card {
+            padding: 1.3rem;
+        }
+
+        .profile-card {
+            display: block;
+            text-align: center;
+        }
+
+        .profile-glow {
+            margin: 0 auto 1.2rem;
+        }
+
+        .info-grid,
+        .rules-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="perfil-header">
+    <h1>Mi Perfil</h1>
+    <p>Consulta tus datos personales y actualiza tu foto de perfil en la nube.</p>
+</div>
+
+<div class="perfil-layout">
+
+    <section class="profile-card">
+        <div class="profile-glow">
+            {% if current_user.foto_perfil_url %}
+                <img 
+                    src="{{ current_user.foto_perfil_url }}" 
+                    alt="Foto de {{ current_user.nombre_completo }}" 
+                    class="foto-actual">
+            {% else %}
+                <img 
+                    src="https://ui-avatars.com/api/?name={{ current_user.nombre_completo }}&background=0d2452&color=fff&size=180" 
+                    alt="Sin foto" 
+                    class="foto-actual">
+            {% endif %}
+        </div>
+
+        <div>
+            <h2 class="profile-name">{{ current_user.nombre_completo }}</h2>
+
+            <div class="role-badge">
+                {% if current_user.rol == 'alumno' %}
+                    🎓 Alumno
+                {% elif current_user.rol == 'gestion' %}
+                    📚 Gestión Escolar
+                {% else %}
+                    👤 {{ current_user.rol|capitalize }}
+                {% endif %}
+            </div>
+
+            <p class="profile-note">
+                Tu imagen se mostrará en las vistas donde aparezca tu usuario. Puedes actualizarla cuando lo necesites.
+            </p>
+        </div>
+    </section>
+
+    <div class="main-column">
+
+        <section class="info-card">
+            <div class="panel-title">
+                <div class="panel-icon">🪪</div>
+                <div>
+                    <h3>Información de Cuenta</h3>
+                    <span>Datos asociados a tu usuario</span>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-pill">
+                    <span>Nombre completo</span>
+                    <strong>{{ current_user.nombre_completo }}</strong>
+                </div>
+
+                <div class="info-pill">
+                    <span>Rol</span>
+                    <strong>{{ current_user.rol|capitalize }}</strong>
+                </div>
+
+                {% if current_user.rol == 'alumno' %}
+                    <div class="info-pill">
+                        <span>Boleta</span>
+                        <strong>{{ current_user.boleta }}</strong>
+                    </div>
+
+                    <div class="info-pill">
+                        <span>Edad</span>
+                        <strong>{{ current_user.edad if current_user.edad else 'No registrada' }}</strong>
+                    </div>
+                {% elif current_user.rol == 'gestion' %}
+                    <div class="info-pill">
+                        <span>Correo</span>
+                        <strong>{{ current_user.correo if current_user.correo else 'No registrado' }}</strong>
+                    </div>
+
+                    <div class="info-pill">
+                        <span>Cargo</span>
+                        <strong>{{ current_user.cargo if current_user.cargo else 'No registrado' }}</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="upload-card">
+            <div class="panel-title">
+                <div class="panel-icon">☁️</div>
+                <div>
+                    <h3>Actualizar Foto de Perfil</h3>
+                    <span>Sube una imagen nueva a Azure Blob Storage</span>
+                </div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="upload-zone">
+                    <div class="upload-icon">📸</div>
+
+                    <h4>Selecciona una imagen</h4>
+                    <p>
+                        Elige una foto clara para identificar tu cuenta dentro del sistema.
+                    </p>
+
+                    <input 
+                        type="file" 
+                        name="foto" 
+                        class="input-file" 
+                        accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" 
+                        required>
+
+                    <button type="submit" class="btn-upload">
+                        Subir foto a la nube
+                    </button>
+
+                    <div class="rules-grid">
+                        <div class="rule-item">
+                            <span>🖼️</span>
+                            PNG, JPG, WEBP
+                        </div>
+
+                        <div class="rule-item">
+                            <span>☁️</span>
+                            Azure Blob
+                        </div>
+
+                        <div class="rule-item">
+                            <span>🔄</span>
+                            Actualización inmediata
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+    </div>
+</div>
+{% endblock %}
